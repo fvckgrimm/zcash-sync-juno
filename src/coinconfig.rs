@@ -1,3 +1,4 @@
+use crate::coin::{get_coin_chain, CoinChain, CoinType};
 use crate::fountain::FountainCodes;
 use crate::mempool::{MemPool, MemPoolRunner};
 use crate::{connect_lightwalletd, CompactTxStreamerClient, Connection, DbAdapter};
@@ -8,14 +9,14 @@ use parking_lot::Mutex;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::Duration;
 use tonic::transport::Channel;
-use crate::coin::{get_coin_chain, CoinChain, CoinType};
 use zcash_proofs::prover::LocalTxProver;
 
 lazy_static! {
-    pub static ref COIN_CONFIG: [Mutex<CoinConfig>; 3] = [
+    pub static ref COIN_CONFIG: [Mutex<CoinConfig>; 4] = [
         Mutex::new(CoinConfig::new(0, CoinType::Zcash)),
         Mutex::new(CoinConfig::new(1, CoinType::Ycash)),
         Mutex::new(CoinConfig::new(2, CoinType::PirateChain)),
+        Mutex::new(CoinConfig::new(3, CoinType::Juno)),
     ];
     pub static ref PROVER: Mutex<Option<LocalTxProver>> = Mutex::new(None);
     pub static ref RAPTORQ: Mutex<FountainCodes> = Mutex::new(FountainCodes::new());

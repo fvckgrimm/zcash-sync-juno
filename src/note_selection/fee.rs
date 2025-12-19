@@ -52,13 +52,15 @@ impl FeeCalculator for FeeZIP327 {
         }
 
         fn pad(x: u64) -> u64 {
-            if x == 1 { 2 } else { x }
+            if x == 1 {
+                2
+            } else {
+                x
+            }
         }
 
         let n_logical_actions =
-            max(n_in[0], n_out[0]) +
-            pad(max(n_in[1], n_out[1])) +
-            pad(max(n_in[2], n_out[2]));
+            max(n_in[0], n_out[0]) + pad(max(n_in[1], n_out[1])) + pad(max(n_in[2], n_out[2]));
 
         log::info!(
             "fee: {}/{} {}/{} {}/{} = {}",

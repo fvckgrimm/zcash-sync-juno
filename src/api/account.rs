@@ -11,6 +11,7 @@ use crate::taddr::{derive_taddr, derive_tkeys, get_base58_tsk};
 use crate::zip32::derive_zip32;
 use anyhow::anyhow;
 use bip39::{Language, Mnemonic};
+use junocash_address as jaddr;
 use orchard::keys::{FullViewingKey, Scope};
 use rand::rngs::OsRng;
 use rand::RngCore;
@@ -253,12 +254,33 @@ pub fn get_diversified_address(
     }
 
     let unified_address = UA(receivers);
-    let address = ZcashAddress::from_unified(
-        c.chain.network().address_network().unwrap(),
-        unified_address,
-    );
-    let address = address.encode();
-    Ok(address)
+    if matches!(c.chain.network(), Network::JunoMainNetwork) {
+        // Convert receivers into junocash_address receivers and encode as j1...
+        let mut j_rcvs = Vec::with_capacity(unified_address.0.len());
+        for r in unified_address.0.iter() {
+            match r {
+                Receiver::Orchard(d) => j_rcvs.push(jaddr::unified::Receiver::Orchard(*d)),
+                Receiver::Sapling(d) => j_rcvs.push(jaddr::unified::Receiver::Sapling(*d)),
+                Receiver::P2pkh(d) => j_rcvs.push(jaddr::unified::Receiver::P2pkh(*d)),
+                Receiver::P2sh(d) => j_rcvs.push(jaddr::unified::Receiver::P2sh(*d)),
+                Receiver::Unknown { typecode, data } => {
+                    j_rcvs.push(jaddr::unified::Receiver::Unknown {
+                        typecode: *typecode,
+                        data: data.clone(),
+                    })
+                }
+            }
+        }
+
+        let jua = jaddr::unified::Address::try_from_items(j_rcvs).map_err(|e| anyhow!("{e}"))?;
+        return Ok(jua.encode(&jaddr::unified::Network::Main));
+    }
+    let net = c.chain.network().address_network().ok_or_else(|| {
+        anyhow!("address_network() is None; nonstandard network cannot use ZcashAddress encoding")
+    })?;
+
+    let address = ZcashAddress::from_unified(net, unified_address);
+    Ok(address.encode())
 }
 
 /// Retrieve the transparent balance for the current account from the LWD server

@@ -1,4 +1,8 @@
 use super::types::*;
+use junocash_address as jaddr;
+use junocash_address::unified::{
+    Address as JAddress, Container as JContainer, Receiver as JReceiver,
+};
 use zcash_address::unified::{Container, Receiver};
 use zcash_address::{AddressKind, ZcashAddress};
 use zcash_client_backend::encoding::{decode_payment_address, decode_transparent_address};
@@ -17,6 +21,31 @@ pub fn decode(network: &Network, address: &str) -> anyhow::Result<[Option<Destin
     ) {
         let destination = Destination::from_transparent(&ta);
         destinations[Pool::Transparent as usize] = Some(destination);
+    } else if matches!(network, Network::JunoMainNetwork) {
+        // Try Juno UA (j1...)
+        if let Ok((_n, ua)) = jaddr::unified::Address::decode(address) {
+            for r in JContainer::items(&ua) {
+                match r {
+                    jaddr::unified::Receiver::Orchard(data) => {
+                        destinations[Pool::Orchard as usize] = Some(Destination::Orchard(data));
+                    }
+                    jaddr::unified::Receiver::Sapling(data) => {
+                        destinations[Pool::Sapling as usize] = Some(Destination::Sapling(data));
+                    }
+                    jaddr::unified::Receiver::P2pkh(data) => {
+                        let ta = TransparentAddress::PublicKey(data);
+                        destinations[Pool::Transparent as usize] =
+                            Some(Destination::from_transparent(&ta));
+                    }
+                    jaddr::unified::Receiver::P2sh(data) => {
+                        let ta = TransparentAddress::Script(data);
+                        destinations[Pool::Transparent as usize] =
+                            Some(Destination::from_transparent(&ta));
+                    }
+                    jaddr::unified::Receiver::Unknown { .. } => {}
+                }
+            }
+        }
     } else if let Ok(address) = ZcashAddress::try_from_encoded(address) {
         // ZcashAddress only supports Zcash
         match address.kind {

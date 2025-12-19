@@ -72,6 +72,7 @@ pub mod lw_rpc;
 
 pub type Hash = [u8; 32];
 
+pub mod api;
 pub mod chain;
 pub mod coin;
 pub mod coinconfig;
@@ -79,25 +80,24 @@ pub mod contact;
 pub mod db;
 pub mod fountain;
 pub mod hash;
-pub mod orchard;
-pub mod sapling;
-pub mod sync;
 pub mod key2;
-pub mod mempool;
-pub mod misc;
-pub mod pay;
-pub mod prices;
-pub mod note_selection;
-pub mod scan;
-pub mod taddr;
-pub mod transaction;
-pub mod unified;
-pub mod zip32;
-pub mod api;
 /// accounts, sync, payments, etc.
 
 #[cfg(feature = "ledger")]
 pub mod ledger;
+pub mod mempool;
+pub mod misc;
+pub mod note_selection;
+pub mod orchard;
+pub mod pay;
+pub mod prices;
+pub mod sapling;
+pub mod scan;
+pub mod sync;
+pub mod taddr;
+pub mod transaction;
+pub mod unified;
+pub mod zip32;
 
 pub use crate::chain::{connect_lightwalletd, get_best_server, ChainError};
 pub use crate::coinconfig::{

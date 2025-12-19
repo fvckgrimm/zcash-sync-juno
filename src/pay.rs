@@ -2,6 +2,7 @@ use crate::db::SpendableNote;
 // use crate::wallet::RecipientMemo;
 use crate::api::recipient::RecipientMemo;
 use crate::chain::get_latest_height;
+use crate::coin::{get_coin_chain, CoinChain, CoinType};
 use crate::coinconfig::CoinConfig;
 use crate::{GetAddressUtxosReply, RawTransaction};
 use anyhow::anyhow;
@@ -16,7 +17,6 @@ use zcash_client_backend::address::RecipientAddress;
 use zcash_client_backend::encoding::{
     decode_extended_full_viewing_key, encode_extended_full_viewing_key, encode_payment_address,
 };
-use crate::coin::{get_coin_chain, CoinChain, CoinType};
 use zcash_primitives::consensus::{BlockHeight, Parameters};
 use zcash_primitives::keys::OutgoingViewingKey;
 use zcash_primitives::legacy::Script;

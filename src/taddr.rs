@@ -1,6 +1,7 @@
 use crate::api::payment_v2::build_tx_plan_with_utxos;
 use crate::api::recipient::RecipientMemo;
 use crate::chain::{get_latest_height, EXPIRY_HEIGHT_OFFSET};
+use crate::coin::get_branch;
 use crate::coinconfig::CoinConfig;
 use crate::db::data_generated::fb::FeeT;
 use crate::db::AccountData;
@@ -27,7 +28,6 @@ use tiny_hderive::bip32::ExtendedPrivKey;
 use tonic::transport::Channel;
 use tonic::Request;
 use zcash_client_backend::encoding::{encode_transparent_address, AddressCodec};
-use crate::coin::get_branch;
 use zcash_primitives::consensus::{Network, Parameters};
 use zcash_primitives::legacy::TransparentAddress;
 use zcash_primitives::memo::Memo;
